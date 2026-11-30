@@ -5,6 +5,7 @@ interface Card {
   title: string;
   href?: string | null;
   description?: string;
+  note?: string;
 }
 
 interface Props {
@@ -30,6 +31,7 @@ const entries = await Promise.all(cards.map(async (card) => ({
               {entry.href && <span class="writeup-asset-action" aria-hidden="true">&darr;</span>}
               <span class="writeup-asset-copy">
                 <span class="writeup-asset-name">{entry.title}</span>
+                {entry.note && <span class="writeup-asset-note">{entry.note}</span>}
                 {entry.description && <span>{entry.description}</span>}
               </span>
             </Tag>

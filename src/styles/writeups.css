@@ -143,6 +143,12 @@
   font-size: 0.87rem;
 }
 
+.writeup-asset-note {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
 a.writeup-asset-entry {
   text-decoration: none;
 }

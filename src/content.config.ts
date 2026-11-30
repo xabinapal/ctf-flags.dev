@@ -62,6 +62,7 @@ const writeups = defineCollection({
           title: z.string(),
           url: z.string().nullish(),
           description: z.string().optional(),
+          unavailable: z.boolean().optional(),
         }),
       )
       .optional(),

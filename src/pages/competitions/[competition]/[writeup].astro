@@ -33,7 +33,12 @@ const { description: articleExcerpt, startsWithHeading } = writeupIntro(entry.re
 const description = articleExcerpt || htmlExcerpt(summary) ||
   (parent ? `${data.title}, a challenge from ${parent.data.title}.` : `${data.title}, a capture-the-flag challenge.`);
 const connections = (data.connections ?? []).map(({ url, description }) => ({ title: url, description }));
-const attachments = (data.attachments ?? []).map(({ url, title, description }) => ({ href: url, title, description }));
+const attachments = (data.attachments ?? []).map(({ url, title, description, unavailable }) => ({
+  href: unavailable ? null : url,
+  title,
+  description,
+  note: unavailable ? "not available for download (file too large to host)" : undefined,
+}));
 const parentHref = parent ? archivePath(parent) : "/";
 const category = writeupCategory(data);
 const byline = attribution(data);
