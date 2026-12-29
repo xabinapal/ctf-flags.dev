@@ -1,46 +1,66 @@
 ---
-import ArchiveRow from "../components/ArchiveRow.astro";
-import CompetitionDates from "../components/CompetitionDates.astro";
-import CompetitionResults from "../components/CompetitionResults.astro";
-import FlagEyebrow from "../components/FlagEyebrow.astro";
-import Site from "../layouts/Site.astro";
+import RowLink from "../components/site/RowLink.astro";
+import CompetitionDates from "../components/archive/CompetitionDates.astro";
+import CompetitionResults from "../components/archive/CompetitionResults.astro";
+import FlagEyebrow from "../components/site/FlagEyebrow.astro";
+import Archive from "../layouts/Archive.astro";
 import { archivePath, loadArchive } from "../lib/archives";
 import { htmlExcerpt } from "../lib/markdown";
+import { site } from "../lib/site";
+import "../styles/competitions.css";
 
-const description = "CTF writeups and challenge solutions from a solo enthusiast. Explore practical walkthroughs and tips for tackling cybersecurity challenges.";
-const { competitions, writeupsByCompetition } = await loadArchive();
-const events = competitions.map((entry) => ({
-  entry,
-  summary: htmlExcerpt(entry.rendered?.html),
-  count: writeupsByCompetition.get(entry.data.key)?.length ?? 0,
-}));
+const events = (await loadArchive()).map(
+  ({ competition: entry, writeups }) => ({
+    entry,
+    summary: htmlExcerpt(entry.rendered?.html),
+    count: writeups.length,
+  }),
+);
 ---
-<Site path="/" description={description}>
+
+<Archive path="/" description={site.description}>
   <header class="home-masthead">
     <FlagEyebrow value="w3lc0m3" />
     <h1>CTF <span class="title-accent">writeups</span></h1>
-    <p>This is one of those strange corners of the Internet where people break things to have fun. Here you’ll find cursed binaries, glitchy websites, and riddles that make you question your sanity.</p>
+    <p>
+      This is one of those strange corners of the Internet where people break
+      things to have fun. Here you’ll find cursed binaries, glitchy websites,
+      and riddles that make you question your sanity.
+    </p>
   </header>
 
   <section id="competition-archive" aria-labelledby="archive-heading">
     <div class="archive-index-heading">
       <h2 id="archive-heading">Competition archive</h2>
-      <p><strong>{events.length}</strong> {events.length === 1 ? "competition" : "competitions"}</p>
+      <p>
+        <strong>{events.length}</strong>{" "}
+        {events.length === 1 ? "competition" : "competitions"}
+      </p>
     </div>
     {events.length > 0 ? (
       <ul class="list competition-index">
         {events.map(({ entry, summary, count }) => (
-          <li>
-            <ArchiveRow href={archivePath(entry)} class="competition-row" label={entry.data.title}>
-              <div class="competition-date">
-                <CompetitionDates start={entry.data.start_date} end={entry.data.end_date} />
-              </div>
-              <div class="competition-title">
-                <h3>{entry.data.title}</h3>
-                {summary && <p>{summary}</p>}
-              </div>
-              <CompetitionResults writeupCount={count} ranking={entry.data.ranking} points={entry.data.points} />
-            </ArchiveRow>
+          <li class="archive-row competition-row">
+            <div class="competition-date">
+              <CompetitionDates
+                start={entry.data.start_date}
+                end={entry.data.end_date}
+              />
+            </div>
+            <div class="competition-title">
+              <h3>
+                <RowLink href={archivePath(entry)} label={entry.data.title} />
+              </h3>
+              {summary && <p>{summary}</p>}
+            </div>
+            <CompetitionResults
+              writeupCount={count}
+              ranking={entry.data.ranking}
+              points={entry.data.points}
+            />
+            <span class="archive-arrow" aria-hidden="true">
+              &rarr;
+            </span>
           </li>
         ))}
       </ul>
@@ -48,4 +68,4 @@ const events = competitions.map((entry) => ({
       <p class="empty-state">No competitions logged yet.</p>
     )}
   </section>
-</Site>
+</Archive>

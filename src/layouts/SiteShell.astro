@@ -1,0 +1,36 @@
+---
+import Header from "../components/site/Header.astro";
+import Footer from "../components/site/Footer.astro";
+import CookieConsentHost from "../components/site/CookieConsentHost.astro";
+import { consentEnabled } from "../data/cookies";
+import { site } from "../lib/site";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {}
+const { class: className, ...attributes } = Astro.props;
+---
+
+<div
+  {...attributes}
+  id="site-shell"
+  class={className}
+  x-data="mobileNav"
+  x-bind:role="sheet ? 'dialog' : null"
+  x-bind:aria-modal="sheet ? 'true' : null"
+  data-menu-label={site.menuLabel}
+  x-bind:aria-label="sheet ? $el.dataset.menuLabel : null"
+  x-on:click="if (sheet) closeForLink($event)"
+  x-on:auxclick="if (sheet && $event.button === 1) setTimeout(() => closeForLink($event), 0)"
+  x-on:keydown.tab="trapFocus($event)"
+  x-on:keydown.escape.window="closeSheet()"
+>
+  <slot name="skip-link" />
+  <Header
+    ><Fragment slot="header-extra"
+      ><slot name="header-extra" /></Fragment
+    ></Header
+  >
+  <slot />
+  <Footer />
+</div>
+{consentEnabled && <CookieConsentHost />}

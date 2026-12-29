@@ -1,13 +1,28 @@
 ---
-import BackBar from "../components/BackBar.astro";
-import FlagEyebrow from "../components/FlagEyebrow.astro";
-import Site from "../layouts/Site.astro";
+import BackLink from "../components/archive/BackLink.astro";
+import FlagEyebrow from "../components/site/FlagEyebrow.astro";
+import { breadcrumbLd } from "../lib/seo";
+import Archive from "../layouts/Archive.astro";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const crumbs = [
+  { name: "Writeups", path: "/" },
+  { name: "Page not found", path: "/404.html" },
+];
 ---
-<Site path="/404.html" title="Page not found" description="This page could not be found on ctf-flags.dev." noindex>
+
+<Archive
+  path="/404.html"
+  title="Page not found"
+  description="This page could not be found on ctf-flags.dev."
+  structuredData={[
+    breadcrumbLd(crumbs, Astro.site?.origin ?? Astro.url.origin, base),
+  ]}
+>
   <section class="masthead">
     <FlagEyebrow value="n0t_f0und" />
     <h1>Page not found</h1>
     <p class="summary">That page could not be found.</p>
   </section>
-  <BackBar href="/">Back to writeups</BackBar>
-</Site>
+  <BackLink href="/" label="Back to writeups" />
+</Archive>

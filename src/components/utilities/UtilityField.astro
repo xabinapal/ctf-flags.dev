@@ -1,6 +1,4 @@
 ---
-import UtilityCopy from "./UtilityCopy.astro";
-
 interface Props {
   id: string;
   label: string;
@@ -11,16 +9,31 @@ interface Props {
 
 const { id, label, placeholder, rows, readonly } = Astro.props;
 const messageId = `${id}-message`;
+const Field = rows === undefined ? "input" : "textarea";
 ---
-<div class="input-group">
+
+<div>
   <div class="utility-field-heading">
     <label for={id} class="field-label">{label}</label>
-    <UtilityCopy id={id} label={label} />
+    <button
+      type="button"
+      class="utility-action utility-copy"
+      data-copy={id}
+      disabled
+    >
+      Copy
+    </button>
   </div>
-  {rows === undefined ? (
-    <input type="text" id={id} class="input form-control" placeholder={placeholder} readonly={readonly} aria-describedby={messageId} spellcheck="false" autocomplete="off" />
-  ) : (
-    <textarea id={id} class="textarea form-control" placeholder={placeholder} rows={rows} readonly={readonly} aria-describedby={messageId} spellcheck="false" autocomplete="off"></textarea>
-  )}
+  <Field
+    type={Field === "input" ? "text" : undefined}
+    id={id}
+    class="form-control"
+    placeholder={placeholder}
+    rows={rows}
+    readonly={readonly}
+    aria-describedby={messageId}
+    spellcheck="false"
+    autocomplete="off"
+  />
   <p id={messageId} class="utility-field-message" aria-live="polite"></p>
 </div>

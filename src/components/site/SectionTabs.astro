@@ -1,0 +1,9 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<fieldset class="section-tabs" aria-label={label}><slot /></fieldset>

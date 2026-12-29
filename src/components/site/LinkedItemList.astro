@@ -1,0 +1,28 @@
+---
+import ContentList, { type ContentListItem } from "./ContentList.astro";
+import Reveal from "./Reveal.astro";
+interface Props {
+  heading: string;
+  intro?: string;
+  body?: readonly string[];
+  items: ContentListItem[];
+}
+const { heading, intro, body = [], items } = Astro.props;
+---
+
+<div class="not-content @container">
+  <Reveal
+    ><h2 class="display-2">{heading}</h2>
+    {intro && <p class="body-lg mt-4">{intro}</p>}{body.map((paragraph) => (
+      <p class="body-lg mt-4">{paragraph}</p>
+    ))}</Reveal
+  >{items.length > 0 && (
+    <ContentList
+      items={items}
+      reveal
+      revealStep={60}
+      class="mt-10 grid gap-x-12 @2xl:grid-cols-2"
+      itemClass="border-b border-border py-4"
+    />
+  )}
+</div>

@@ -1,0 +1,158 @@
+---
+import { Menu } from "@lucide/astro";
+import { site } from "../../lib/site";
+import { withBase } from "../../lib/urls";
+import { documentationPath } from "../../data/documentation";
+import SiteSearch from "./SiteSearch.astro";
+import "../../styles/brand.css";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const current =
+  Astro.url.pathname.replace(/(?:index)?\.html$/, "").replace(/\/+$/, "") ||
+  "/";
+const href = (path: string) => withBase(path, base);
+const isCurrent = (path: string) =>
+  current === (href(path).replace(/\/+$/, "") || "/");
+const currentSection = (path: string) => {
+  if (isCurrent(path)) return "page";
+  const section = path === "/" ? "/competitions/" : path;
+  return current.startsWith(href(section)) ? "location" : undefined;
+};
+---
+
+<script is:inline>
+// Keep the native links available if the navigation module fails.
+document.documentElement.classList.add("nav-pending");
+document.addEventListener("DOMContentLoaded", () => {
+  document.documentElement.classList.remove("nav-pending");
+});
+</script>
+
+<header class="site-header" x-on:resize.window="closeOnDesktopResize()">
+  <div class="container-content header-inner">
+    <a
+      x-ref="home"
+      class="site-name"
+      href={href("/")}
+      aria-label={`${site.name} home`}
+      ><span class="site-mark" aria-hidden="true"
+        >&#123;&#125;</span
+      >{site.name}</a
+    >
+    <nav
+      class="desktop-nav"
+      aria-label="Main navigation"
+      x-data="siteNav"
+      x-on:keydown.escape.window="dismiss()"
+    >
+      {site.navigation.map((item) => (
+        <a href={href(item.path)} aria-current={currentSection(item.path)}>
+          {item.label}
+        </a>
+      ))}
+      {site.navigationGroups.map((group) => (
+        <div
+          class="nav-item"
+          data-menu={group.id}
+          x-on:pointerenter="if ($event.pointerType === 'mouse') enter($el)"
+          x-on:focusin="if ($event.target.matches(':focus-visible')) enter($el, true)"
+          x-on:pointerleave.debounce.300ms="release($el)"
+          x-on:focusout.debounce.300ms="release($el)"
+        >
+          <button
+            type="button"
+            class="nav-trigger"
+            disabled
+            x-bind:disabled="false"
+            aria-controls={`menu-${group.id}`}
+            x-on:click={`toggle('${group.id}')`}
+            x-bind:aria-expanded={`open === '${group.id}'`}
+            aria-expanded="false"
+          >
+            {group.label}
+          </button>
+          <div
+            class="nav-dropdown"
+            id={`menu-${group.id}`}
+            x-cloak
+            x-show={`open === '${group.id}'`}
+          >
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  <a
+                    href={href(item.path)}
+                    x-on:click="open = null"
+                    aria-current={isCurrent(item.path) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </nav>
+    {documentationPath && <SiteSearch />}
+    <slot name="header-extra" />
+    <button
+      x-ref="burger"
+      type="button"
+      class="menu-toggle"
+      disabled
+      x-bind:disabled="false"
+      x-on:click="toggleSheet()"
+      x-bind:aria-label="sheet ? 'Close menu' : 'Open menu'"
+      aria-label="Open menu"
+      aria-expanded="false"
+      x-bind:aria-expanded="sheet"
+      aria-controls="menu-mobile"
+    >
+      <Menu size={22} aria-hidden="true" />
+    </button>
+  </div>
+</header>
+<div
+  id="menu-mobile"
+  x-ref="sheet"
+  class="nav-sheet"
+  x-bind:class="{ 'is-open': sheet }"
+  tabindex="-1"
+  x-bind:inert="!sheet"
+>
+  <nav aria-label="Site navigation" class="container-content">
+    <ul>
+      {site.navigationGroups.map((group) => (
+        <li>
+          <details
+            open={group.items.some((item) => isCurrent(item.path)) || undefined}
+          >
+            <summary>{group.label}</summary>
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  <a
+                    href={href(item.path)}
+                    aria-current={isCurrent(item.path) ? "page" : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))}{site.navigation.map((item) => (
+        <li>
+          <a href={href(item.path)} aria-current={currentSection(item.path)}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+import "../../lib/browser/navigation";
+</script>

@@ -1,82 +1,23 @@
-.consent-banner {
-  position: fixed;
-  z-index: 5;
-  inset: auto var(--gutter) 1.25rem auto;
-  inline-size: min(28rem, 100% - var(--gutter) * 2);
-  padding: 1.2rem;
-  border: 1px solid var(--control-border);
-  background: var(--surface);
+@import "./consent-theme.css";
+
+html.show--consent {
+  --consent-space: calc(var(--consent-height, 0px) + 2rem);
+  scroll-padding-bottom: var(--consent-space);
 }
 
-.consent-content {
-  display: grid;
-  gap: 1rem;
+#cc-main .cm__body {
+  max-height: 45dvh;
+  overflow-y: auto;
 }
 
-.consent-content h2 {
-  font-size: 1.24rem;
+html.show--consent :is(.nav-sheet.is-open, .site-search-dialog) {
+  bottom: var(--consent-space);
 }
 
-.consent-message {
-  margin: 0.4rem 0 0;
-  font-size: 0.92rem;
+html.show--consent .site-search-dialog {
+  max-height: min(40rem, calc(100dvh - var(--consent-space) - 2rem));
 }
 
-.consent-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-.consent-btn {
-  flex: 1 1 7rem;
-  min-block-size: 2.75rem;
-  padding-inline: 0.8rem;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.87rem;
-  cursor: pointer;
-}
-
-.consent-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-html:has(.consent-banner:not([hidden])) {
-  scroll-padding-block-end: 14rem;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (transition-behavior: allow-discrete) {
-    .consent-banner {
-      transition:
-        opacity 180ms ease-out,
-        translate 180ms ease-out,
-        display 180ms allow-discrete;
-    }
-
-    .consent-banner[hidden] {
-      display: none;
-      opacity: 0;
-      translate: 0 0.75rem;
-    }
-
-    @starting-style {
-      .consent-banner:not([hidden]) {
-        opacity: 0;
-        translate: 0 0.75rem;
-      }
-    }
-  }
-}
-
-@media (max-width: 36rem) {
-  .consent-banner {
-    inset-block-end: 0.75rem;
-    padding: 0.95rem;
-  }
+html.show--preferences {
+  overflow-y: hidden;
 }

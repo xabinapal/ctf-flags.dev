@@ -1,0 +1,19 @@
+---
+import FlagEyebrow from "./FlagEyebrow.astro";
+
+interface Props {
+  flag: string;
+  subject: string;
+  title: string;
+}
+
+const { flag, subject, title } = Astro.props;
+---
+
+<section class="masthead">
+  <FlagEyebrow value={flag} />
+  <h1>
+    CTF <span class="title-accent">{subject}</span>
+    <span class="sr-only"> — <span data-section-title>{title}</span></span>
+  </h1>
+</section>

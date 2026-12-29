@@ -1,0 +1,15 @@
+---
+import { consentEnabled } from "../../data/cookies";
+---
+
+<footer class="site-footer">
+  <div class="container-content footer-inner">
+    <p>Built by @xabito</p>
+    <p>May your exploits land and your flags submit on the first try</p>
+    {consentEnabled && (
+      <button type="button" data-cc="show-preferencesModal" disabled>
+        Cookie preferences
+      </button>
+    )}
+  </div>
+</footer>

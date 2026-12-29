@@ -62,4 +62,3 @@ resources:
   - name: "scapy"
     url: "https://github.com/secdev/scapy"
     description: "Python-based interactive packet manipulation program and library for forging, dissecting, and transmitting network packets"
-

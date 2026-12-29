@@ -1,0 +1,50 @@
+---
+import { Search, X } from "@lucide/astro";
+---
+
+<div class="site-search" data-site-search data-site-shell-background>
+  <button
+    class="site-search-trigger"
+    type="button"
+    aria-label="Search documentation"
+    disabled
+    aria-haspopup="dialog"
+    aria-keyshortcuts="Control+K Meta+K"
+  >
+    <Search size={19} aria-hidden="true" /><span>Search documentation</span>
+  </button>
+  <dialog class="site-search-dialog" aria-labelledby="site-search-title">
+    <div class="site-search-heading">
+      <h2 id="site-search-title">Search documentation</h2>
+      <button
+        type="button"
+        class="site-search-close"
+        aria-label="Close search"
+        data-search-close
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
+    </div>
+    <label for="site-search-query">Search terms</label>
+    <input id="site-search-query" type="search" autocomplete="off">
+    <p class="site-search-status" role="status">
+      Type to search the documentation.
+    </p>
+    <ul class="site-search-results" data-search-results></ul>
+  </dialog>
+</div>
+
+<script>
+import { excerptText, setupSearch } from "../../lib/browser/site-search";
+
+setupSearch((page) => {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = page.url;
+  link.textContent = page.meta.title || "Documentation";
+  const excerpt = document.createElement("p");
+  excerpt.textContent = excerptText(page.excerpt);
+  item.append(link, excerpt);
+  return [item];
+}, 10);
+</script>

@@ -1,65 +1,97 @@
 # ctf-flags.dev
 
-A static Astro site for browsing Capture The Flag writeups, finding resources, and using browser-based utilities. The site is published at [ctf-flags.dev](https://ctf-flags.dev/).
+A static Astro site for browsing Capture The Flag writeups, finding resources
+and using browser-based utilities. It is published at
+[ctf-flags.dev](https://ctf-flags.dev/).
 
-## Develop locally
+## Get started
 
-Install the Node.js and npm versions pinned in `mise.toml`. GitHub Pages uses the same pins.
-
-```sh
-mise install
-mise exec -- npm ci
-mise exec -- npm run dev
-```
-
-Open <http://localhost:4321>. To check a production build locally, run the same checks as the Pages workflow and start Astro preview.
+Use Node.js 26.13.1 or later in the Node 26 line, npm 12.2.3 or later in the
+npm 12 line, and Make. If you use mise, `mise install` installs the versions in
+[mise.toml](mise.toml); prefix the commands below with `mise exec --`.
 
 ```sh
-mise exec -- npm run lint
-mise exec -- npm run check
-mise exec -- npm run build
-mise exec -- npm test
-mise exec -- npm exec -- playwright install --only-shell chromium
-mise exec -- npm run test:browser
-mise exec -- npm run preview
+make dev
 ```
 
-`npm test` validates the existing build in `dist/`. `npm run test:browser` starts Astro preview and checks the built site in Chromium using Playwright Test. Run `npm run format` to format supported application files. Markdown articles and their downloads are excluded from the formatter.
+This installs dependencies when needed and starts the site at
+`http://localhost:4321`.
 
-Astro builds `src/styles/site.css` into `/assets/css/style.css`. Pages link to a versioned stylesheet URL and preload the self-hosted Asul and Inconsolata fonts.
+## Customize
 
-Export square PNGs at 16, 32, 48, 96, 180, 192, and 512 px as `favicon_new_ctf_<size>.png`. Run `node scripts/generate-brand-assets.mjs <export-directory>` to install the original PNGs and package the ICO. Export social preview artwork separately as a 1200 × 630 PNG at `public/caption.png`.
+- Set the site details, colors, navigation and labels in `src/lib/site.ts`.
+- Set the social image and critical font preloads in `src/lib/site-assets.ts`.
+- Edit pages in `src/pages/` and resource categories in `src/content/resources/`.
+  Each YAML filename supplies a category key.
+- Add a competition in `_competitions/<key>.md` with `key`, `title`, `start_date`
+  and `end_date`. Use ISO dates and put the description in the Markdown body.
+- Add a writeup in `_writeups/<key>/<slug>.md` with `title` and `competition`.
+  The latter must match the competition key. Use names without `@` for
+  `author` and `writeup_author`. See `src/content.config.ts` for optional fields.
+- Keep filenames stable. They determine the public `/competitions/<key>/` and
+  `/competitions/<key>/<slug>/` links. Store media and downloads under
+  `public/assets/files/<key>/<slug>/`. Use `/assets/files/<key>/<slug>/<file>`
+  for Markdown links and attachment URLs.
+- Reuse the components in `src/components/site/` and layouts in `src/layouts/`.
+  The archive and utilities have their own components under `src/components/`.
+- Keep branding in `src/assets/`, including `og-image.png` and the local fonts.
+  Adjust the styles in `src/styles/`.
 
-## Publish a competition or writeup
+## Configuration
 
-1. Create `_competitions/<key>.md` with `key`, `title`, `start_date`, and `end_date`. Use ISO calendar dates such as `2026-11-21`. The optional fields are `ranking`, `points`, and `ctftime_url`. Write the competition description in the Markdown body. The homepage uses that same description for its excerpt. The filename determines the competition URL.
-2. Create `_writeups/<key>/<slug>.md`. Keep existing filenames stable because paths below `_writeups/` determine public permalinks. Use the competition's `key` as the `competition` value.
+Copy `.env.example` to `.env` for optional settings. Analytics is disabled by
+default. To enable it, set `PUBLIC_ENABLE_CONSENT=true` and
+`PUBLIC_GA_MEASUREMENT_ID`, then update the consent inventory in
+`src/data/cookies.ts` and your site's privacy information. `PUBLIC_*` values
+are included in the generated site and must not contain secrets.
 
-   ```markdown
-   ---
-   title: "Challenge name"
-   competition: sample-2026
-   challenge_type: Misc
-   summary: "Short challenge description."
-   writeup_author: "handle"
-   ---
+Production builds generate `/sitemap.xml` and `/llms.txt`. The `/llms.txt` index
+links to Markdown versions of the homepage, competitions and resource categories.
+Archive links use `.md` files when available. The combined resources
+page and interactive utilities have no Markdown versions. Use `data-llms-ignore`
+to omit an element. Run `make build` and `make preview` to view the files locally.
 
-   ## Notes
+`SITE_NOINDEX=true` marks built HTML pages `noindex` without changing the
+sitemap, Markdown or integrations. To exclude individual pages from the
+sitemap and Markdown, add their paths to `noindexPaths` in `src/lib/indexing.ts`.
 
-   Write the article in Markdown.
-   ```
+For builds outside the deployment workflow, export `ASTRO_SITE_ORIGIN` and
+`ASTRO_BASE_PATH` to set the public URL and path. They default to
+`https://ctf-flags.dev` and `/`.
 
-   Set optional `difficulty` to one of `beginner`, `easy`, `medium`, `hard`, or `insane`.
+## Build and check
 
-   Write author names without `@` in `author` and `writeup_author`. Use a YAML list when a role has several authors.
+```sh
+make build          # Build the site in dist/
+make preview        # Preview the existing build
+make test           # Check the built site
+make release-gates  # Run all checks, including browser tests
+```
 
-3. Put attachments and media in `public/assets/files/<key>/<slug>/`. Refer to downloads in the writeup's `attachments` list using fields `title`, `url`, and optionally `description`. Use the root-relative URL `/assets/files/<key>/<slug>/<filename>`.
-4. Preview the page, inspect its attachments, and run the checks above before opening a pull request.
+Browser checks require Chromium: `npx playwright install --only-shell chromium`.
+On Linux, Playwright may also need system dependencies (`--with-deps`). Run
+`make help` to see all available commands.
 
-The build generates `/competitions/<key>/` and `/competitions/<key>/<slug>/` from the Markdown filenames. Archive cards use `competition` to associate a writeup with its competition. Resource categories are Astro content entries under `src/content/resources/`. Each YAML filename supplies the category key, and its `resources` list contains the entries.
+CI runs the full suite for the configured path. The extra `/project` build
+runs the artifact checks and browser tests marked `@subpath`.
 
-## Deployment
+## Deploy
 
-Pull requests and manual runs on other refs run the build and checks in their own concurrency groups. A push to `main` or a manual run targeting `main` builds and deploys `dist/` through the GitHub Pages environment. Keep the Pages source set to GitHub Actions and the custom domain set to `ctf-flags.dev`. URLs and assets assume deployment at the domain root. The workflow checks out full Git history for sitemap modification dates. The dates use the last recorded changes to each page’s content sources.
+In the repository's **Settings → Pages**, select **GitHub Actions** as the
+publishing source. Pushes to `main` run the release gates and deploy the checked
+build. The workflow obtains the site origin and base path from GitHub Pages.
+Pull requests targeting `main` run CI checks. Both workflows use the same
+single-line `PUBLIC_*` repository variables. Keep the custom domain set to
+`ctf-flags.dev` and consistent with `public/CNAME`.
 
-After deployment, check the homepage, a known competition and writeup permalink, an attachment, the resources and utilities, `/sitemap.xml`, and a missing URL. If the cutover needs to be reversed, revert the migration on `main` to trigger the previous build and deploy workflow.
+## Maintenance
+
+The temporary SVGO overrides in `package.json` address vulnerable selector
+dependencies. Review the [upstream update](https://github.com/svg/svgo/pull/2357)
+before removing them, and rerun the audit and SVG, artifact, and browser checks.
+
+## License
+
+The Supernova starter uses the Apache License 2.0. See [LICENSE](LICENSE).
+The original archive, downloads and artwork retain their existing terms.
+Font licenses are in `src/assets/fonts/`.

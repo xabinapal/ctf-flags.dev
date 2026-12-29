@@ -30,4 +30,3 @@ resources:
   - name: "AFL++"
     url: "https://github.com/AFLplusplus/AFLplusplus"
     description: "Advanced fuzzing framework for finding vulnerabilities through automated testing and coverage-guided fuzzing"
-

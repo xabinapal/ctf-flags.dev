@@ -1,0 +1,62 @@
+name: ci
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: set up node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - name: install required npm version
+        run: npm install --global npm@12.2.3
+      - name: install locked dependencies
+        run: make bootstrap
+      - name: install chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: load public site settings
+        env:
+          SETTINGS: ${{ toJSON(vars) }}
+        run: |
+          jq -r '
+            to_entries[] | select(.key | startswith("PUBLIC_"))
+            | if (.value | test("[\r\n]")) then error("Expected a single line for \(.key)")
+              else "\(.key)=\(.value)" end
+          ' <<< "$SETTINGS" >> "$GITHUB_ENV"
+      - name: run release gates
+        run: make release-gates
+      - name: check project paths
+        env:
+          ASTRO_SITE_ORIGIN: https://example.invalid
+          ASTRO_BASE_PATH: /project
+          SITE_NOINDEX: "false"
+          CHECK_PROJECT_PATHS: "true"
+        run: make test-artifacts test-browser test-integrations
+      - name: check preview indexing
+        env:
+          ASTRO_SITE_ORIGIN: https://example.invalid
+          SITE_NOINDEX: "true"
+        run: |
+          ASTRO_BASE_PATH=/ make test-artifacts
+          ASTRO_BASE_PATH=/project make test-artifacts

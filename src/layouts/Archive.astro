@@ -1,0 +1,11 @@
+---
+import type { ComponentProps } from "astro/types";
+import Site from "./Site.astro";
+import "../styles/archive.css";
+
+type Props = ComponentProps<typeof Site>;
+---
+
+<Site {...Astro.props}>
+  <div class="container-content archive"><slot /></div>
+</Site>

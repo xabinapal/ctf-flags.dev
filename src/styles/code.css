@@ -1,24 +1,16 @@
 .astro-code {
-  --astro-code-foreground: var(--text-primary);
+  --astro-code-foreground: var(--foreground);
   --astro-code-background: var(--code-bg);
   --astro-code-token-comment: #a5b8a4;
   --astro-code-token-constant: #f4c68e;
-  --astro-code-token-function: var(--text-primary);
-  --astro-code-token-keyword: var(--accent);
+  --astro-code-token-function: var(--foreground);
+  --astro-code-token-keyword: var(--primary);
   --astro-code-token-link: #a7d9bd;
-  --astro-code-token-parameter: var(--text-primary);
-  --astro-code-token-punctuation: var(--text-secondary);
+  --astro-code-token-parameter: var(--foreground);
+  --astro-code-token-punctuation: var(--muted-foreground);
   --astro-code-token-string: #a7d9bd;
   --astro-code-token-string-expression: #a7d9bd;
-  --astro-code-token-inserted: var(--accent);
-  --astro-code-token-deleted: var(--error);
+  --astro-code-token-inserted: var(--primary);
+  --astro-code-token-deleted: var(--destructive);
   --astro-code-token-changed: #f4c68e;
-}
-
-:not(pre) > code {
-  padding: 0.12em 0.33em;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--accent);
-  font-size: 0.9em;
 }

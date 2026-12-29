@@ -1,53 +1,90 @@
 ---
-import BackBar from "../../../components/BackBar.astro";
-import ArchiveMasthead from "../../../components/ArchiveMasthead.astro";
+import "../../../styles/writeups.css";
+import BackLink from "../../../components/archive/BackLink.astro";
+import ArchiveMasthead from "../../../components/archive/ArchiveMasthead.astro";
 import { render } from "astro:content";
-import WriteupAttribution from "../../../components/WriteupAttribution.astro";
-import WriteupCards from "../../../components/WriteupCards.astro";
-import Site from "../../../layouts/Site.astro";
-import { type Competition, type Writeup, archivePath, attribution, loadArchive, writeupCategory } from "../../../lib/archives";
-import { htmlExcerpt, renderSummary, writeupIntro } from "../../../lib/markdown";
+import WriteupAttribution from "../../../components/archive/WriteupAttribution.astro";
+import WriteupCards from "../../../components/archive/WriteupCards.astro";
+import Archive from "../../../layouts/Archive.astro";
+import {
+  type Competition,
+  type Writeup,
+  archivePath,
+  attribution,
+  loadArchive,
+  writeupCategory,
+} from "../../../lib/archives";
+import {
+  htmlExcerpt,
+  renderSummary,
+  writeupIntro,
+} from "../../../lib/markdown";
 
 export async function getStaticPaths() {
-  const { competitionsByKey, writeups } = await loadArchive();
-  return writeups.map((entry) => {
-    const [competition, writeup] = entry.id.split("/");
-    return {
-      params: { competition, writeup },
-      props: { entry, parent: competitionsByKey.get(entry.data.competition) },
-    };
-  });
+  const archive = await loadArchive();
+  return archive.flatMap(({ competition: parent, writeups }) =>
+    writeups.map((entry) => {
+      const [competition, writeup] = entry.id.split("/");
+      return { params: { competition, writeup }, props: { entry, parent } };
+    }),
+  );
 }
 
 interface Props {
   entry: Writeup;
-  parent?: Competition;
+  parent: Competition;
 }
 
 const { entry, parent } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
-const title = parent ? `${data.title} | ${parent.data.title}` : data.title;
+const title = `${data.title} | ${parent.data.title}`;
 const summary = await renderSummary(data.summary);
-const { description: articleExcerpt, startsWithHeading } = writeupIntro(entry.rendered?.html ?? "");
-const description = articleExcerpt || htmlExcerpt(summary) ||
-  (parent ? `${data.title}, a challenge from ${parent.data.title}.` : `${data.title}, a capture-the-flag challenge.`);
-const connections = (data.connections ?? []).map(({ url, description }) => ({ title: url, description }));
-const attachments = (data.attachments ?? []).map(({ url, title, description, unavailable }) => ({
-  href: unavailable ? null : url,
-  title,
+const { description: articleExcerpt, startsWithHeading } = writeupIntro(
+  entry.rendered?.html ?? "",
+);
+const excerpt = articleExcerpt || htmlExcerpt(summary);
+const description = excerpt
+  ? `${data.title} — ${excerpt}`
+  : `${data.title}, a challenge from ${parent.data.title}.`;
+const connections = (data.connections ?? []).map(({ url, description }) => ({
+  title: url,
   description,
-  note: unavailable ? "not available for download (file too large to host)" : undefined,
 }));
-const parentHref = parent ? archivePath(parent) : "/";
+const attachments = (data.attachments ?? []).map(
+  ({ url, title, description, unavailable }) => ({
+    href: unavailable ? null : url,
+    title,
+    description,
+    note: unavailable
+      ? "not available for download (file too large to host)"
+      : undefined,
+  }),
+);
+const parentHref = archivePath(parent);
 const category = writeupCategory(data);
 const byline = attribution(data);
 if (category) byline.unshift({ label: category });
 ---
-<Site path={archivePath(entry)} title={title} description={description} socialType={entry.body?.trim() ? "article" : "website"}>
-  <article class:list={["writeup", { "writeup-narrow-images": data.image_width === "narrow" }]}>
-    <ArchiveMasthead title={data.title} parentHref={parentHref} parentLabel={parent?.data.title ?? "All competitions"}>
-      {(byline.length > 0) && (
+
+<Archive
+  path={archivePath(entry)}
+  title={title}
+  description={description}
+  type={entry.body?.trim() ? "article" : "website"}
+>
+  <article
+    class:list={[
+      "writeup",
+      { "writeup-narrow-images": data.image_width === "narrow" },
+    ]}
+  >
+    <ArchiveMasthead
+      title={data.title}
+      parentHref={parentHref}
+      parentLabel={parent.data.title}
+    >
+      {byline.length > 0 && (
         <div class="archive-byline">
           <WriteupAttribution byline={byline} />
         </div>
@@ -71,11 +108,14 @@ if (category) byline.unshift({ label: category });
       ) : (
         <>
           <h2>No writeup yet</h2>
-          <p class="empty-state">We haven't published the writeup for this challenge yet. Check back soon.</p>
+          <p class="empty-state">
+            We haven't published the writeup for this challenge yet. Check back
+            soon.
+          </p>
         </>
       )}
     </div>
 
-    <BackBar href={parentHref}>Back to {parent?.data.title ?? "all competitions"}</BackBar>
+    <BackLink href={parentHref} label={`Back to ${parent.data.title}`} />
   </article>
-</Site>
+</Archive>

@@ -1,8 +1,9 @@
 ---
+import "../../styles/utilities.css";
 import type { InferGetStaticPropsType } from "astro";
-import SectionMasthead from "../../components/SectionMasthead.astro";
-import SectionTab from "../../components/SectionTab.astro";
-import SectionTabs from "../../components/SectionTabs.astro";
+import SectionMasthead from "../../components/site/SectionMasthead.astro";
+import SectionTab from "../../components/site/SectionTab.astro";
+import SectionTabs from "../../components/site/SectionTabs.astro";
 import Base from "../../components/utilities/Base.astro";
 import Jwt from "../../components/utilities/Jwt.astro";
 import Morse from "../../components/utilities/Morse.astro";
@@ -11,12 +12,27 @@ import Rot from "../../components/utilities/Rot.astro";
 import Timestamp from "../../components/utilities/Timestamp.astro";
 import Url from "../../components/utilities/Url.astro";
 import Xor from "../../components/utilities/Xor.astro";
-import Site from "../../layouts/Site.astro";
-import { utilityDetails, utilityMetadata, utilityPath } from "../../lib/utilities";
+import Archive from "../../layouts/Archive.astro";
+import {
+  utilityDetails,
+  utilityMetadata,
+  utilityPath,
+} from "../../lib/utilities";
 
 export function getStaticPaths() {
-  const components = { number: NumberUtility, base: Base, url: Url, rot: Rot, xor: Xor, morse: Morse, timestamp: Timestamp, jwt: Jwt };
-  const utilities = (Object.keys(utilityDetails) as (keyof typeof utilityDetails)[]).map((id) => ({
+  const components = {
+    number: NumberUtility,
+    base: Base,
+    url: Url,
+    rot: Rot,
+    xor: Xor,
+    morse: Morse,
+    timestamp: Timestamp,
+    jwt: Jwt,
+  };
+  const utilities = (
+    Object.keys(utilityDetails) as (keyof typeof utilityDetails)[]
+  ).map((id) => ({
     id,
     label: utilityDetails[id].label,
     component: components[id],
@@ -38,10 +54,10 @@ const selected = utility ?? utilities[0].id;
 const activeUtility = utilities.find(({ id }) => id === utility);
 const { title, description } = utilityMetadata(activeUtility?.id);
 ---
-<Site path={utilityPath(utility)} title={title} description={description}>
-  <SectionMasthead flag="ut1l1t13s" subject="workbench" />
 
-  <noscript><p>Enable JavaScript to use the utilities.</p></noscript>
+<Archive path={utilityPath(utility)} title={title} description={description}>
+  <SectionMasthead flag="ut1l1t13s" subject="workbench" title={title} />
+
   <section class="feature-section section-controls" data-utilities inert>
     <SectionTabs label="Utility">
       {utilities.map(({ id, label }) => (
@@ -56,10 +72,9 @@ const { title, description } = utilityMetadata(activeUtility?.id);
       ))}
     </SectionTabs>
     {utilities.map(({ id, label, component: Panel }) => (
-      <div
+      <section
         id={`utility-${id}`}
         class="utility-panel"
-        role="region"
         data-utility-panel={id}
         aria-labelledby={`utility-button-${id}`}
         hidden={id !== selected}
@@ -67,17 +82,30 @@ const { title, description } = utilityMetadata(activeUtility?.id);
         <header class="utility-tool-heading">
           <h2>{label}</h2>
           <div class="utility-actions">
-            <button type="button" class="utility-action utility-example" data-example>Try example</button>
-            <button type="button" class="utility-action" data-clear disabled>Clear</button>
+            <button
+              type="button"
+              class="utility-action utility-example"
+              data-example
+            >
+              Try example
+            </button>
+            <button type="button" class="utility-action" data-clear disabled>
+              Clear
+            </button>
           </div>
         </header>
-        <div class="utility-fields"><Panel /></div>
-        <p class="utility-copy-status" role="status" data-copy-status></p>
-      </div>
+        <div class="utility-fields">
+          <Panel />
+        </div>
+        <p class="sr-only" role="status" data-copy-status></p>
+      </section>
     ))}
   </section>
-</Site>
+  <p class="feature-section controls-unavailable">
+    Utilities are unavailable. Enable JavaScript or reload the page.
+  </p>
+</Archive>
 
 <script>
-  import "../../scripts/utilities/index.js";
+import "../../lib/browser/utilities/index";
 </script>

@@ -1,0 +1,50 @@
+/* Small, reusable layout and type primitives. */
+@utility section-y {
+  padding-block: var(--space-section);
+}
+
+@utility container-content {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+@utility container-narrow {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+@utility display-1 {
+  font-family: var(--font-heading-family);
+  font-weight: 650;
+  font-size: var(--text-display);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@utility display-2 {
+  font-family: var(--font-heading-family);
+  font-weight: 650;
+  font-size: var(--text-heading);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility display-3 {
+  font-family: var(--font-heading-family);
+  font-weight: 600;
+  font-size: var(--text-title);
+  line-height: 1.35;
+}
+
+@utility body-lg {
+  max-width: 68ch;
+  font-size: var(--text-body-lg);
+  line-height: 1.7;
+  color: var(--muted-foreground);
+}

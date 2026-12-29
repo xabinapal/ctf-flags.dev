@@ -1,0 +1,19 @@
+---
+import { withBase } from "../../lib/urls";
+
+interface Props {
+  href: string;
+  label: string;
+  external?: boolean;
+}
+
+const { href, label, external } = Astro.props;
+---
+
+<a
+  class="row-link"
+  href={withBase(href, import.meta.env.BASE_URL)}
+  target={external ? "_blank" : undefined}
+  rel={external ? "noopener noreferrer" : undefined}
+  >{label}</a
+>

@@ -1,0 +1,22 @@
+---
+import { withBase } from "../../lib/urls";
+
+interface Props {
+  href: string;
+  label: string;
+  breadcrumb?: boolean;
+}
+
+const { href, label, breadcrumb = false } = Astro.props;
+const Tag = breadcrumb ? "nav" : "div";
+---
+
+<Tag
+  data-llms-ignore
+  class:list={["eyebrow", { "back-bar": !breadcrumb }]}
+  aria-label={breadcrumb ? "Breadcrumb" : undefined}
+>
+  <a href={withBase(href, import.meta.env.BASE_URL)}
+    ><span aria-hidden="true">&larr;</span> {label}</a
+  >
+</Tag>

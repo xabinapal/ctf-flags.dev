@@ -1,15 +1,55 @@
-import { unified } from "@astrojs/markdown-remark";
+import { satteri } from "@astrojs/markdown-satteri";
+import type { MarkdownRenderer } from "astro/markdown";
 import { type DefaultTreeAdapterTypes, parseFragment } from "parse5";
+import { withBase } from "./urls.ts";
 
 type Node = DefaultTreeAdapterTypes.Node;
 
-let renderer:
-  | ReturnType<ReturnType<typeof unified>["createRenderer"]>
-  | undefined;
+/** Archive authors use root-relative links and wide Markdown tables. */
+export function archiveProcessor(base = "/") {
+  return satteri({
+    hastPlugins: [
+      {
+        name: "archive-markdown",
+        element: {
+          filter: ["a", "img", "table", "th", "td"],
+          visit(node, ctx) {
+            if (node.tagName === "table") {
+              ctx.wrapNode(node, {
+                raw: '<div class="markdown-table-scroll" role="region" aria-label="Scrollable table" tabindex="0"></div>',
+              });
+              return;
+            }
+            if (node.tagName === "th" || node.tagName === "td") {
+              // The Markdown exporter reads column alignment from the align attribute.
+              const align = String(node.properties.style).match(
+                /^text-align: (left|center|right)$/,
+              )?.[1];
+              if (align) {
+                ctx.setProperty(node, "align", align);
+                ctx.setProperty(node, "style", null);
+              }
+              return;
+            }
+            const key = node.tagName === "a" ? "href" : "src";
+            const path = node.properties[key];
+            if (typeof path === "string")
+              ctx.setProperty(node, key, withBase(path, base));
+          },
+        },
+      },
+    ],
+  });
+}
+
+let renderer: Promise<MarkdownRenderer> | undefined;
 
 export async function renderSummary(markdown = "") {
-  renderer ??= unified().createRenderer({ syntaxHighlight: false });
-  return (await (await renderer).render(markdown)).code;
+  renderer ??= archiveProcessor(import.meta.env.BASE_URL).createRenderer({
+    syntaxHighlight: false,
+  });
+  const { code } = await (await renderer).render(markdown);
+  return code;
 }
 
 export function truncateWords(text: string, limit = 160) {

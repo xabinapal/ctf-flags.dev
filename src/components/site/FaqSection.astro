@@ -1,0 +1,42 @@
+---
+import { Plus } from "@lucide/astro";
+import Reveal from "./Reveal.astro";
+import type { Faq } from "../../lib/seo";
+interface Props {
+  faqs: Faq[];
+  heading?: string;
+  id?: string;
+}
+const {
+  faqs,
+  heading = "Frequently asked questions",
+  id = "faq",
+} = Astro.props;
+---
+
+{faqs.length > 0 && (
+  <section
+    id={id}
+    aria-labelledby={`${id}-heading`}
+    class="not-content bg-secondary section-y"
+  >
+    <div class="container-narrow">
+      <h2 id={`${id}-heading`} class="display-2">
+        {heading}
+      </h2>
+      <div class="mt-10 border-t border-border">
+        {faqs.map((faq, index) => (
+          <Reveal delay={index * 60}>
+            <details class="group border-b border-border">
+              <summary class="flex cursor-pointer justify-between gap-6 py-5 font-heading">
+                <span>{faq.question}</span>
+                <Plus aria-hidden="true" class="size-5 group-open:rotate-45" />
+              </summary>
+              <p class="pb-6">{faq.answer}</p>
+            </details>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

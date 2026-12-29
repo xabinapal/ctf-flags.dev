@@ -1,0 +1,70 @@
+---
+import Photo from "./Photo.astro";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  title: string;
+  image?: ImageMetadata;
+  priority?: boolean;
+  compactTitle?: boolean;
+  sizes?: string;
+}
+
+const {
+  title,
+  image,
+  priority = false,
+  compactTitle = false,
+  sizes,
+} = Astro.props;
+---
+
+<section class="not-content container-content page-hero-container">
+  <div class="page-hero">
+    <div class="page-hero-copy">
+      <h1 class:list={["display-1", { "page-hero-compact": compactTitle }]}>
+        {title}
+      </h1>
+    </div>
+    {image && (
+      <Photo
+        src={image}
+        alt=""
+        sizes={sizes}
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
+        class="page-hero-image"
+      />
+    )}
+  </div>
+</section>
+
+<style>
+.page-hero-container {
+  container-type: inline-size;
+}
+.page-hero {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+  padding-block: 2.5rem 1rem;
+}
+.page-hero-compact {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+}
+.page-hero :global(.page-hero-image) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+@container (min-width: 42rem) {
+  .page-hero {
+    gap: 3rem;
+    padding-block: 4rem 2rem;
+  }
+  .page-hero:has(:global(.page-hero-image)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+}
+</style>

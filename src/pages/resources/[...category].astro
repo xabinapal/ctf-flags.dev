@@ -1,18 +1,24 @@
 ---
-import ExternalUrl from "../../components/ExternalUrl.astro";
+import "../../styles/resources.css";
+import ExternalUrl from "../../components/site/ExternalUrl.astro";
 import { type CollectionEntry, getCollection } from "astro:content";
-import SectionMasthead from "../../components/SectionMasthead.astro";
-import SectionTab from "../../components/SectionTab.astro";
-import SectionTabs from "../../components/SectionTabs.astro";
-import Site from "../../layouts/Site.astro";
+import RowLink from "../../components/site/RowLink.astro";
+import SectionMasthead from "../../components/site/SectionMasthead.astro";
+import SectionTab from "../../components/site/SectionTab.astro";
+import SectionTabs from "../../components/site/SectionTabs.astro";
+import Archive from "../../layouts/Archive.astro";
 import { resourceMetadata, resourcePath } from "../../lib/resources";
 
 export async function getStaticPaths() {
-  const groups = (await getCollection("resources"))
-    .sort((left, right) => left.id.localeCompare(right.id));
+  const groups = (await getCollection("resources")).sort((left, right) =>
+    left.id.localeCompare(right.id),
+  );
   return [
     { params: { category: undefined }, props: { groups } },
-    ...groups.map(({ id }) => ({ params: { category: id }, props: { groups } })),
+    ...groups.map(({ id }) => ({
+      params: { category: id },
+      props: { groups },
+    })),
   ];
 }
 
@@ -28,11 +34,15 @@ const options = [
   ...groups.map(({ id }) => ({ id, label: id })),
 ];
 ---
-<Site path={resourcePath(category)} title={title} description={description}>
-  <SectionMasthead flag="r3s0urc3s" subject="toolkit" />
 
-  <section class="feature-section resource-catalog" aria-label="Resource directory">
-    <div class="section-controls" data-resource-controls inert>
+<Archive path={resourcePath(category)} title={title} description={description}>
+  <SectionMasthead flag="r3s0urc3s" subject="toolkit" title={title} />
+
+  <section
+    class="feature-section resource-catalog"
+    aria-label="Resource directory"
+  >
+    <div class="section-controls" data-resource-controls data-llms-ignore inert>
       <SectionTabs label="Resource categories">
         {options.map((option) => (
           <SectionTab
@@ -43,45 +53,67 @@ const options = [
         ))}
       </SectionTabs>
       <div class="resource-search">
-        <label for="resource-search" class="field-label">Search resources</label>
+        <label for="resource-search" class="field-label"
+          >Search resources</label
+        >
         <input
           type="text"
           id="resource-search"
           class="search-input form-control"
           placeholder="By name or description"
           autocomplete="off"
-        />
+        >
       </div>
     </div>
 
+    <p class="controls-unavailable" data-llms-ignore>
+      Search and filters are unavailable. Enable JavaScript or reload the page.
+    </p>
+
     <div id="resources-container">
       {groups.map(({ id, data: { resources } }) => (
-        <div class="category" data-category={id} hidden={Boolean(category && id !== category)}>
+        <div
+          class="category"
+          data-category={id}
+          data-llms-ignore={category && id !== category ? "" : undefined}
+          hidden={Boolean(category && id !== category)}
+        >
           <h2 class="category-label">{id}</h2>
           <ul class="list resource-list">
-            {resources.toSorted((left, right) =>
-              left.name.localeCompare(right.name, "en", { sensitivity: "base" }),
-            ).map((resource) => (
-              <li class="list-item" data-name={resource.name.toLowerCase()} data-description={resource.description.toLowerCase()}>
-                <a href={resource.url} target="_blank" rel="noopener noreferrer" class="resource-row" aria-label={resource.name}>
-                  <h3 class="resource-title">{resource.name}</h3>
+            {resources
+              .toSorted((left, right) =>
+                left.name.localeCompare(right.name, "en", {
+                  sensitivity: "base",
+                }),
+              )
+              .map((resource) => (
+                <li class="resource-row">
+                  <h3 class="resource-title">
+                    <RowLink
+                      href={resource.url}
+                      label={resource.name}
+                      external
+                    />
+                  </h3>
                   <p class="resource-description">{resource.description}</p>
-                  <span class="external-url resource-url"><ExternalUrl url={resource.url} /></span>
-                </a>
-              </li>
-            ))}
+                  <span class="external-url resource-url" data-llms-ignore>
+                    <ExternalUrl url={resource.url} />
+                  </span>
+                </li>
+              ))}
           </ul>
         </div>
       ))}
     </div>
 
-    <div role="status">
-      <p id="no-results" class="empty-state" hidden>No resources found matching your search criteria.</p>
+    <div role="status" data-llms-ignore>
+      <p id="no-results" class="empty-state" hidden>
+        No resources found matching your search criteria.
+      </p>
     </div>
   </section>
-
-</Site>
+</Archive>
 
 <script>
-  import "../../scripts/resource-filters";
+import "../../lib/browser/resource-filters";
 </script>

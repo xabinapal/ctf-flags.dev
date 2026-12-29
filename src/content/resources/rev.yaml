@@ -22,4 +22,3 @@ resources:
   - name: "angr"
     url: "https://angr.io/"
     description: "Platform-agnostic binary analysis framework for performing symbolic execution and binary analysis"
-

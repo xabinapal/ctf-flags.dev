@@ -1,0 +1,17 @@
+---
+import BackLink from "./BackLink.astro";
+
+interface Props {
+  title: string;
+  parentHref: string;
+  parentLabel: string;
+}
+
+const { title, parentHref, parentLabel } = Astro.props;
+---
+
+<header class="masthead archive-masthead">
+  <BackLink href={parentHref} label={parentLabel} breadcrumb />
+  <h1>{title}</h1>
+  <slot />
+</header>

@@ -1,0 +1,37 @@
+/* Shared browser chrome for every scroll container.
+   Intentionally unlayered so layered vendor defaults cannot introduce a
+   different scrollbar treatment inside dialogs or other components. */
+:where(*) {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: auto;
+}
+
+/* Older WebKit versions without the standard scrollbar colour property. */
+@supports not (scrollbar-color: auto) {
+  :where(*)::-webkit-scrollbar {
+    width: var(--scrollbar-fallback-size);
+    height: var(--scrollbar-fallback-size);
+    background: var(--scrollbar-track);
+  }
+
+  :where(*)::-webkit-scrollbar-track,
+  :where(*)::-webkit-scrollbar-corner {
+    background: var(--scrollbar-track);
+  }
+
+  :where(*)::-webkit-scrollbar-thumb {
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 0;
+    background: var(--scrollbar-thumb);
+  }
+
+  :where(*)::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(*) {
+    scrollbar-color: auto;
+  }
+}

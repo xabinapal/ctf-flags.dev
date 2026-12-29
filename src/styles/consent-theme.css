@@ -1,0 +1,139 @@
+@import "vanilla-cookieconsent/dist/cookieconsent.css" layer(components);
+
+/* Consent controls use the same neutral tokens as the website. */
+#cc-main {
+  --cc-font-family: var(--font-body-family);
+  --cc-bg: var(--background);
+  --cc-primary-color: var(--foreground);
+  --cc-secondary-color: var(--muted-foreground);
+  --cc-modal-border-radius: var(--radius);
+  --cc-btn-border-radius: var(--radius);
+  --cc-pm-toggle-border-radius: 0;
+  --cc-link-color: var(--primary);
+  --cc-btn-primary-bg: var(--primary);
+  --cc-btn-primary-color: var(--primary-foreground);
+  --cc-btn-primary-border-color: var(--primary);
+  --cc-btn-primary-hover-bg: var(--primary-hover);
+  --cc-btn-primary-hover-color: var(--primary-foreground);
+  --cc-btn-primary-hover-border-color: var(--primary-hover);
+  --cc-btn-secondary-bg: var(--background);
+  --cc-btn-secondary-color: var(--foreground);
+  --cc-btn-secondary-border-color: var(--input);
+  --cc-btn-secondary-hover-bg: var(--secondary);
+  --cc-btn-secondary-hover-color: var(--primary);
+  --cc-btn-secondary-hover-border-color: var(--input);
+  --cc-toggle-on-bg: var(--primary);
+  --cc-toggle-on-knob-bg: var(--background);
+  --cc-toggle-off-bg: var(--muted-foreground);
+  --cc-toggle-off-knob-bg: var(--background);
+  --cc-cookie-category-block-bg: var(--secondary);
+  --cc-cookie-category-block-border: var(--border);
+  --cc-cookie-category-block-hover-bg: var(--secondary);
+  --cc-cookie-category-block-hover-border: var(--input);
+  --cc-separator-border-color: var(--border);
+  --cc-footer-bg: var(--background);
+  --cc-footer-border-color: var(--border);
+  --cc-footer-color: var(--muted-foreground);
+  --cc-overlay-bg: color-mix(in srgb, var(--surface-inverse) 45%, transparent);
+}
+
+/* Continue the menu background behind the inactive notice. */
+html.show--consent [inert] #cc-main {
+  inset: auto 0 0;
+  height: var(--consent-space);
+  background: var(--background);
+}
+
+/* CookieConsent resets button styles, including the active color scheme. */
+#cc-main button {
+  color-scheme: inherit;
+}
+
+#cc-main .cm,
+#cc-main .pm {
+  border: 1px solid var(--input);
+  box-shadow: var(--elevation-menu);
+  /* A visibility transition can block CookieConsent's initial focus request. */
+  transition-property: opacity, transform;
+}
+
+#cc-main .pm__body {
+  overflow-y: scroll;
+}
+
+html.show--consent #cc-main .pm {
+  inset-block: 1rem var(--consent-space);
+  height: auto;
+  margin-block: auto;
+  transform: none;
+}
+
+@media (max-height: 40rem) {
+  html.show--consent #cc-main .pm {
+    overflow-y: auto;
+  }
+
+  html.show--consent #cc-main .pm__body {
+    flex: none;
+    overflow: visible;
+  }
+}
+
+#cc-main .cm__title,
+#cc-main .pm__title,
+#cc-main .pm__section-title {
+  font-family: var(--font-heading-family);
+  font-weight: 400;
+}
+
+#cc-main .pm__section--expandable .pm__section-arrow {
+  background: transparent;
+  border-radius: 0;
+}
+
+#cc-main .pm__section--expandable .pm__section-arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--primary);
+  transform: none;
+  transition: transform var(--duration-nav) var(--ease-brand);
+}
+
+#cc-main .pm__section--toggle.is-expanded .pm__section-arrow svg {
+  transform: rotate(45deg);
+}
+
+#cc-main .cm__btn,
+#cc-main .pm__btn {
+  min-height: var(--control-height);
+  font-family: var(--font-heading-family);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+#cc-main .section__toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+#cc-main .pm__section-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+#cc-main .pm__table-th:nth-child(1),
+#cc-main .pm__table-th:nth-child(2) {
+  width: 22%;
+}
+
+#cc-main .pm__table-th:nth-child(3) {
+  width: 36%;
+}
+
+#cc-main .pm__table-th:nth-child(4) {
+  width: 20%;
+}
+
+#cc-main .pm__table-td {
+  overflow-wrap: anywhere;
+}

@@ -1,14 +1,15 @@
 ---
-import ArchiveRow from "../../../components/ArchiveRow.astro";
-import BackBar from "../../../components/BackBar.astro";
-import ArchiveMasthead from "../../../components/ArchiveMasthead.astro";
-import ExternalUrl from "../../../components/ExternalUrl.astro";
-import BylineSeparator from "../../../components/BylineSeparator.astro";
+import "../../../styles/writeups.css";
+import RowLink from "../../../components/site/RowLink.astro";
+import BackLink from "../../../components/archive/BackLink.astro";
+import ArchiveMasthead from "../../../components/archive/ArchiveMasthead.astro";
+import ExternalUrl from "../../../components/site/ExternalUrl.astro";
+import BylineSeparator from "../../../components/archive/BylineSeparator.astro";
 import { render } from "astro:content";
-import CompetitionDates from "../../../components/CompetitionDates.astro";
-import CompetitionResults from "../../../components/CompetitionResults.astro";
-import WriteupAttribution from "../../../components/WriteupAttribution.astro";
-import Site from "../../../layouts/Site.astro";
+import CompetitionDates from "../../../components/archive/CompetitionDates.astro";
+import CompetitionResults from "../../../components/archive/CompetitionResults.astro";
+import WriteupAttribution from "../../../components/archive/WriteupAttribution.astro";
+import Archive from "../../../layouts/Archive.astro";
 import {
   type Competition,
   type Writeup,
@@ -20,10 +21,10 @@ import {
 import { htmlExcerpt, renderSummary } from "../../../lib/markdown";
 
 export async function getStaticPaths() {
-  const { competitions, writeupsByCompetition } = await loadArchive();
-  return competitions.map((entry) => ({
+  const archive = await loadArchive();
+  return archive.map(({ competition: entry, writeups }) => ({
     params: { competition: entry.id },
-    props: { entry, writeups: writeupsByCompetition.get(entry.data.key) ?? [] },
+    props: { entry, writeups },
   }));
 }
 
@@ -35,27 +36,54 @@ interface Props {
 const { entry, writeups } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
-const description = htmlExcerpt(entry.rendered?.html) || `Results and challenge writeups for ${data.title}.`;
-const groups = await Promise.all(groupWriteups(writeups).map(async ({ category, entries }) => ({
-  category,
-  cards: await Promise.all(entries.map(async (writeup) => ({
-    writeup,
-    summary: htmlExcerpt(await renderSummary(writeup.data.summary)),
-  }))),
-})));
+const description =
+  htmlExcerpt(entry.rendered?.html) ||
+  `Results and challenge writeups for ${data.title}.`;
+const groups = await Promise.all(
+  groupWriteups(writeups).map(async ({ category, entries }) => ({
+    category,
+    cards: await Promise.all(
+      entries.map(async (writeup) => ({
+        writeup,
+        summary: htmlExcerpt(await renderSummary(writeup.data.summary)),
+      })),
+    ),
+  })),
+);
 ---
-<Site path={archivePath(entry)} title={data.title} description={description}>
-  <ArchiveMasthead title={data.title} parentHref="/" parentLabel="All competitions">
+
+<Archive path={archivePath(entry)} title={data.title} description={description}>
+  <ArchiveMasthead
+    title={data.title}
+    parentHref="/"
+    parentLabel="All competitions"
+  >
     <div class="archive-byline">
       <CompetitionDates start={data.start_date} end={data.end_date} />
       {data.ctftime_url && (
-        <><BylineSeparator /><a href={data.ctftime_url} target="_blank" rel="noopener noreferrer" class="external-url">
-          <ExternalUrl url={data.ctftime_url} />
-        </a></>
+        <>
+          <BylineSeparator />
+          <a
+            href={data.ctftime_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="external-url"
+          >
+            <ExternalUrl url={data.ctftime_url} />
+          </a>
+        </>
       )}
     </div>
-    {entry.body?.trim() && <div class="archive-intro"><Content /></div>}
-    <CompetitionResults writeupCount={writeups.length} ranking={data.ranking} points={data.points} />
+    {entry.body?.trim() && (
+      <div class="archive-intro">
+        <Content />
+      </div>
+    )}
+    <CompetitionResults
+      writeupCount={writeups.length}
+      ranking={data.ranking}
+      points={data.points}
+    />
   </ArchiveMasthead>
 
   <section class="challenge-index">
@@ -67,12 +95,18 @@ const groups = await Promise.all(groupWriteups(writeups).map(async ({ category, 
             <h3 class="category-label">{category}</h3>
             <ul class="list challenge-list">
               {cards.map(({ writeup, summary }) => (
-                <li>
-                  <ArchiveRow href={archivePath(writeup)} class="challenge-row" label={writeup.data.title}>
-                    <h4>{writeup.data.title}</h4>
-                    <WriteupAttribution byline={attribution(writeup.data)} />
-                    {summary && <p>{summary}</p>}
-                  </ArchiveRow>
+                <li class="archive-row challenge-row">
+                  <h4>
+                    <RowLink
+                      href={archivePath(writeup)}
+                      label={writeup.data.title}
+                    />
+                  </h4>
+                  <WriteupAttribution byline={attribution(writeup.data)} />
+                  {summary && <p>{summary}</p>}
+                  <span class="archive-arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
                 </li>
               ))}
             </ul>
@@ -82,10 +116,13 @@ const groups = await Promise.all(groupWriteups(writeups).map(async ({ category, 
     ) : (
       <>
         <h2>No writeups yet</h2>
-        <p class="empty-state">We haven't published any writeups for this competition yet. Check back soon.</p>
+        <p class="empty-state">
+          We haven't published any writeups for this competition yet. Check back
+          soon.
+        </p>
       </>
     )}
   </section>
 
-  <BackBar href="/">Back to all competitions</BackBar>
-</Site>
+  <BackLink href="/" label="Back to all competitions" />
+</Archive>

@@ -16,26 +16,6 @@ export async function loadArchive() {
     getCollection("competitions"),
     getCollection("writeups"),
   ]);
-  const competitionsByKey = new Map<string, Competition>();
-  const writeupsByCompetition = new Map<string, Writeup[]>();
-  for (const competition of competitions) {
-    const key = competition.data.key;
-    if (competitionsByKey.has(key)) {
-      throw new Error(`Duplicate competition key "${key}"`);
-    }
-    competitionsByKey.set(key, competition);
-    writeupsByCompetition.set(key, []);
-  }
-  for (const writeup of writeups) {
-    const group = writeupsByCompetition.get(writeup.data.competition);
-    if (!group) {
-      throw new Error(
-        `Writeup "${writeup.id}" refers to unknown competition "${writeup.data.competition}"`,
-      );
-    }
-    group.push(writeup);
-  }
-
   competitions.sort(
     (left, right) =>
       compareText(right.data.start_date, left.data.start_date) ||
@@ -46,7 +26,28 @@ export async function loadArchive() {
       ) ||
       compareText(left.id, right.id),
   );
-  return { competitions, competitionsByKey, writeups, writeupsByCompetition };
+
+  const groups = new Map<
+    string,
+    { competition: Competition; writeups: Writeup[] }
+  >();
+  for (const competition of competitions) {
+    const key = competition.data.key;
+    if (groups.has(key)) {
+      throw new Error(`Duplicate competition key "${key}"`);
+    }
+    groups.set(key, { competition, writeups: [] });
+  }
+  for (const writeup of writeups) {
+    const group = groups.get(writeup.data.competition);
+    if (!group) {
+      throw new Error(
+        `Writeup "${writeup.id}" refers to unknown competition "${writeup.data.competition}"`,
+      );
+    }
+    group.writeups.push(writeup);
+  }
+  return [...groups.values()];
 }
 
 export function writeupCategory(data: Writeup["data"]) {

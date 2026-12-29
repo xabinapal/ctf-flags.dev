@@ -1,0 +1,236 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.site-name {
+  font-family: var(--font-heading-family);
+  font-weight: 700;
+  color: var(--foreground);
+}
+.desktop-nav {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.nav-item {
+  position: relative;
+}
+.nav-trigger {
+  min-height: 44px;
+  cursor: pointer;
+}
+.nav-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 12rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+}
+.nav-dropdown a {
+  display: block;
+  padding: 0.75rem 1rem;
+}
+.desktop-nav a,
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.desktop-nav a:hover,
+.desktop-nav a[aria-current="page"],
+.nav-sheet a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.menu-toggle {
+  display: none;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 1.5rem;
+}
+.nav-sheet {
+  display: none;
+}
+.site-footer {
+  background: var(--secondary);
+  color: var(--foreground);
+  border-top: 1px solid var(--border);
+  padding-block: 2rem;
+}
+.footer-inner,
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: space-between;
+}
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 100;
+  background: var(--background);
+  padding: 1rem;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+html.menu-locked {
+  overflow-y: hidden;
+  overscroll-behavior-y: none;
+  scroll-padding-top: 0;
+}
+html.menu-locked body {
+  position: fixed;
+  inset-inline: 0;
+}
+@media (max-width: 63.999rem) {
+  .desktop-nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-sheet.is-open {
+    display: block;
+    position: fixed;
+    inset: var(--header-h, 5rem) 0 0;
+    z-index: 19;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    background: var(--background);
+    padding-block: 2rem;
+  }
+  .nav-sheet a {
+    display: block;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-sheet a[aria-current="page"] {
+    color: var(--primary);
+  }
+  .nav-sheet summary {
+    cursor: pointer;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+}
+/* The same links and native disclosure controls work without Alpine. */
+html:not(.nav-pending, .has-nav) {
+  .desktop-nav,
+  .menu-toggle {
+    display: none;
+  }
+  .nav-sheet {
+    display: block;
+  }
+  .nav-sheet a {
+    display: inline-block;
+    padding-block: 0.75rem;
+  }
+}
+
+html:has(.site-search-dialog:modal) {
+  overflow-y: hidden;
+}
+
+.site-search-trigger,
+.site-search-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.site-search-trigger:hover,
+.site-search-close:hover {
+  background: var(--accent);
+}
+.site-search-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(40rem, calc(100% - 2rem));
+  max-height: min(40rem, calc(100% - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+.site-search-dialog::backdrop {
+  background: rgb(16 24 40 / 60%);
+}
+.site-search-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.site-search-heading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.site-search-dialog label {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.site-search-dialog input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+}
+.site-search-status {
+  margin-block: 1rem;
+  color: var(--muted-foreground);
+}
+.site-search-results {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.site-search-results :where(a) {
+  font-weight: 650;
+  color: var(--primary);
+}
+.site-search-results p {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+}
+@media (max-width: 63.999rem) {
+  .site-search-trigger span {
+    display: none;
+  }
+  .header-inner {
+    gap: 0.25rem;
+  }
+  .site-name {
+    margin-right: auto;
+  }
+}

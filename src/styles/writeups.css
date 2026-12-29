@@ -1,3 +1,38 @@
+@import "./code.css";
+
+/* Restore Markdown spacing and markers after Tailwind's reset. */
+:is(.archive-intro, .writeup-content) :where(p, ul, ol, pre, figure) {
+  margin-block: 1em;
+}
+
+.writeup-content :where(ul, ol) {
+  list-style: revert;
+  padding-inline-start: 1.5em;
+}
+
+.writeup-content :where(ul, ol) :where(ul, ol) {
+  margin-block: 0;
+}
+
+.writeup-content :where(h2, h3, h4) {
+  margin-block-end: 0.85em;
+}
+
+.writeup-content hr {
+  margin-block: 2.5rem;
+}
+
+.writeup-content blockquote {
+  margin: 1.5rem 0;
+  padding: 0.1rem 1rem;
+  border-inline-start: 2px solid var(--primary);
+}
+
+.markdown-table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
 .archive-masthead {
   overflow-wrap: anywhere;
 }
@@ -10,7 +45,7 @@
 }
 
 .byline-separator {
-  color: var(--text-secondary);
+  color: var(--muted-foreground);
   font-size: 1.25em;
   line-height: 1;
 }
@@ -18,7 +53,7 @@
 .archive-intro {
   max-inline-size: 70ch;
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--muted-foreground);
   font-size: clamp(1rem, 0.9rem + 0.35vw, 1.2rem);
   line-height: 1.6;
   text-wrap: pretty;
@@ -51,7 +86,7 @@
 
 .challenge-index h2:has(+ :where(.challenge-group)) {
   padding-block-end: 1.25rem;
-  border-block-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--border);
 }
 
 .challenge-group {
@@ -60,7 +95,7 @@
 }
 
 .challenge-group + .challenge-group {
-  border-block-start: 1px solid var(--line);
+  border-block-start: 1px solid var(--border);
 }
 
 .challenge-group > .category-label {
@@ -111,7 +146,7 @@
 
 .writeup-asset-group h2 {
   margin-block-end: 0.55rem;
-  color: var(--text-secondary);
+  color: var(--muted-foreground);
   font-size: 0.82rem;
   font-weight: 650;
   line-height: 1.55;
@@ -125,7 +160,7 @@
   gap: 0.55rem;
   min-inline-size: 0;
   padding-block: 0.55rem;
-  color: var(--text-secondary);
+  color: var(--muted-foreground);
   font-size: 0.9rem;
   line-height: 1.45;
 }
@@ -138,13 +173,13 @@
 }
 
 .writeup-asset-name {
-  color: var(--text-primary);
-  font-family: var(--font-mono);
+  color: var(--foreground);
+  font-family: var(--font-code-family);
   font-size: 0.87rem;
 }
 
 .writeup-asset-note {
-  color: var(--text-secondary);
+  color: var(--muted-foreground);
   font-size: 0.8rem;
   font-style: italic;
 }
@@ -160,12 +195,12 @@ a.writeup-asset-entry .writeup-asset-name {
 }
 
 a.writeup-asset-entry:is(:hover, :focus-visible) .writeup-asset-name {
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .writeup-asset-action {
   flex: none;
-  color: var(--accent);
+  color: var(--primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -181,8 +216,8 @@ a.writeup-asset-entry:is(:hover, :focus-visible) .writeup-asset-name {
 .writeup-content {
   max-inline-size: 70ch;
   margin-block-start: clamp(2rem, 5vw, 3.75rem);
-  color: var(--text-secondary);
-  font-family: var(--font-body);
+  color: var(--muted-foreground);
+  font-family: var(--font-body-family);
   font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
   line-height: 1.68;
   overflow-wrap: anywhere;
@@ -213,8 +248,8 @@ a.writeup-asset-entry:is(:hover, :focus-visible) .writeup-asset-name {
   overflow-x: auto;
   overflow-wrap: normal;
   padding: clamp(0.875rem, 3vw, 1.35rem);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   font-size: 0.875rem;
   line-height: 1.6;
   background: var(--code-bg);
@@ -242,12 +277,12 @@ a.writeup-asset-entry:is(:hover, :focus-visible) .writeup-asset-name {
 
 .writeup-content :where(th, td) {
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
 }
 
 .writeup-content th {
-  background: var(--surface);
-  color: var(--text-primary);
+  background: var(--secondary);
+  color: var(--foreground);
   text-align: left;
 }
 
@@ -262,6 +297,6 @@ a.writeup-asset-entry:is(:hover, :focus-visible) .writeup-asset-name {
 
   .challenge-group > .category-label {
     padding-block: 0.7rem 0.35rem;
-    border-block-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--border);
   }
 }

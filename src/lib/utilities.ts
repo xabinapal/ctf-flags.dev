@@ -41,11 +41,13 @@ export const utilityDetails = {
   },
 };
 
+export type Utility = keyof typeof utilityDetails;
+
 export function utilityPath(utility?: string) {
   return utility ? `/utilities/${utility}/` : "/utilities/";
 }
 
-export function utilityMetadata(utility?: keyof typeof utilityDetails) {
+export function utilityMetadata(utility?: Utility) {
   const detail = utility && utilityDetails[utility];
   return detail
     ? { title: `${detail.label} utility`, description: detail.description }

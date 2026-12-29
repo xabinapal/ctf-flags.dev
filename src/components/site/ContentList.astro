@@ -1,0 +1,55 @@
+---
+import CtaLink from "./CtaLink.astro";
+import Reveal from "./Reveal.astro";
+
+export interface ContentListItem {
+  text: string;
+  /** Optional internal destination for a related page. */
+  href?: string;
+  note?: string;
+}
+
+interface Props {
+  items: ContentListItem[];
+  reveal?: boolean;
+  revealStep?: number;
+  class?: string;
+  itemClass?: string;
+}
+
+const {
+  items,
+  reveal = false,
+  revealStep = 70,
+  class: className,
+  itemClass,
+} = Astro.props;
+---
+
+{/* biome-ignore lint/a11y/noRedundantRoles: Preserve unstyled list semantics in Safari. */}
+<ul role="list" class:list={["not-content", className]}>
+  {items.map((item, index) => {
+    const content = (
+      <>
+        <span class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          {item.text}{" "}
+          {item.href && (
+            <CtaLink to={item.href} context={item.text} class="ml-auto" />
+          )}
+        </span>
+        {item.note && (
+          <span class="mt-1 block text-[0.85rem] leading-6 text-muted-foreground">
+            {item.note}
+          </span>
+        )}
+      </>
+    );
+    return reveal ? (
+      <Reveal as="li" delay={index * revealStep} class={itemClass}>
+        {content}
+      </Reveal>
+    ) : (
+      <li class={itemClass}>{content}</li>
+    );
+  })}
+</ul>

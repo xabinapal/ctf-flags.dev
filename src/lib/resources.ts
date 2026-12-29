@@ -20,10 +20,17 @@ export function resourcePath(category?: string) {
 }
 
 export function resourceMetadata(category?: string) {
-  const description =
-    "A solo enthusiast’s collection of tools for CTF challenges. Browse the toolkit by category, from cryptography and forensics to web and mobile security.";
+  if (!category) {
+    return {
+      title: "Resources",
+      description:
+        "A solo enthusiast’s collection of tools for CTF challenges. Browse the toolkit by category, from cryptography and forensics to web and mobile security.",
+    };
+  }
   return {
-    title: category ? `${category.toUpperCase()} resources` : "Resources",
-    description: (category && resourceDescriptions[category]) || description,
+    title: `${category.toUpperCase()} resources`,
+    description:
+      resourceDescriptions[category] ??
+      `Browse ${category} resources and tools for CTF challenges.`,
   };
 }

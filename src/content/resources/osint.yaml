@@ -26,4 +26,3 @@ resources:
   - name: "VirusTotal"
     url: "https://www.virustotal.com/"
     description: "Online service for analyzing suspicious files and URLs using multiple antivirus and threat intelligence"
-

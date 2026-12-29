@@ -1,0 +1,207 @@
+/* The wordmark and byline follow the same measure as the archive. */
+#site-shell .site-header {
+  border: 0;
+}
+
+.site-header .header-inner,
+.site-footer .footer-inner {
+  position: relative;
+}
+
+.site-header .header-inner::after,
+.site-footer .footer-inner::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--page-gutter);
+  border-top: 1px solid var(--border);
+}
+
+.site-header .header-inner::after {
+  bottom: 0;
+}
+
+.site-footer .footer-inner::before {
+  top: 0;
+}
+
+.site-header .site-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: var(--control-height);
+  font-size: 1.22rem;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+
+.site-mark {
+  color: var(--primary);
+  font-family: var(--font-body-family);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.site-header .desktop-nav {
+  gap: clamp(1.05rem, 2.6vw, 2.4rem);
+}
+
+.site-header .desktop-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-height);
+  border-block-end: 1px solid transparent;
+  color: var(--muted-foreground);
+  font-size: 0.89rem;
+  font-weight: 550;
+}
+
+.site-header .desktop-nav a:is(:hover, [aria-current]) {
+  border-color: var(--primary);
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.nav-sheet a[aria-current="location"] {
+  color: var(--primary);
+}
+
+#site-shell .site-footer {
+  border: 0;
+  background: var(--background);
+  color: var(--muted-foreground);
+  padding-block: 0;
+  font-size: 0.84rem;
+}
+
+.site-footer .footer-inner {
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1.3rem;
+}
+
+.site-footer [data-cc] {
+  color: var(--primary);
+  cursor: pointer;
+  text-underline-offset: 0.22em;
+}
+
+.site-footer [data-cc]:hover {
+  text-decoration: underline;
+}
+
+/* Match the archive’s outlined controls and right-aligned analytics notice. */
+#cc-main .pm,
+#cc-main .cm [data-role="necessary"] {
+  --cc-btn-primary-bg: transparent;
+  --cc-btn-primary-color: var(--foreground);
+  --cc-btn-primary-border-color: var(--input);
+  --cc-btn-primary-hover-bg: transparent;
+  --cc-btn-primary-hover-color: var(--primary);
+  --cc-btn-primary-hover-border-color: var(--primary);
+}
+
+html #cc-main {
+  --cc-toggle-readonly-bg: var(--input);
+  --cc-toggle-readonly-knob-bg: var(--background);
+  --cc-toggle-readonly-knob-icon-color: var(--muted-foreground);
+  --cc-pm-toggle-border-radius: var(--radius);
+  --cc-cookie-category-expanded-block-bg: var(--secondary);
+  --cc-cookie-category-expanded-block-hover-bg: var(--border);
+}
+
+#cc-main .cm {
+  inset: auto var(--page-gutter) 1.25rem;
+  margin-inline: auto 0;
+  max-width: 28rem;
+  background: var(--secondary);
+  --cc-separator-border-color: transparent;
+}
+
+#cc-main :is(.cm__title, .pm__title, .pm__section-title) {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+#cc-main :is(.cm__title, .pm__title) {
+  font-size: 1.24rem;
+}
+
+#cc-main .cm__desc {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+#cc-main .cm__btns {
+  flex-direction: column;
+  border: 0;
+  padding-block: 0 0.4rem;
+}
+
+#cc-main :is(.cm__btn, .pm__btn) {
+  min-width: 0;
+  padding-inline: 0.8rem;
+  margin: 0;
+  font: 500 0.87rem / 1.25 var(--font-body-family);
+}
+
+#cc-main :is(.cm__btn-group, .pm__btn-group) {
+  margin: 0;
+  gap: 0.55rem;
+}
+
+#cc-main .cm__btn {
+  width: 100%;
+}
+
+#cc-main [data-role="show"] {
+  background: transparent;
+  border-color: transparent;
+  color: var(--primary);
+  text-underline-offset: 0.22em;
+}
+
+#cc-main [data-role="show"]:hover {
+  text-decoration: underline;
+}
+
+#cc-main .pm {
+  max-height: fit-content;
+  margin-block: auto;
+  inset-inline: var(--page-gutter);
+  border-radius: var(--radius);
+}
+
+#cc-main .pm__body {
+  flex-basis: auto;
+}
+
+#cc-main .pm__section--toggle.is-expanded .pm__section-arrow svg {
+  transform: rotate(180deg);
+}
+
+#cc-main .pm__btn--secondary {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+@media (max-width: 40rem) {
+  #cc-main .cm {
+    bottom: 0.75rem;
+  }
+
+  @layer components {
+    #cc-main .cm .cm__btn-group,
+    #cc-main .pm .pm__btn-group {
+      /* biome-ignore lint/complexity/noImportantStyles: CookieConsent forces a column on mobile. */
+      flex-direction: row !important;
+    }
+
+    #cc-main .cm .cm__btn,
+    #cc-main .pm .pm__btn {
+      /* biome-ignore lint/complexity/noImportantStyles: CookieConsent forces a top margin between stacked buttons. */
+      margin: 0 !important;
+    }
+  }
+}

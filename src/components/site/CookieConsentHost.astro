@@ -1,0 +1,13 @@
+---
+const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+---
+
+<div data-cookie-consent data-analytics-id={measurementId}></div>
+<script>
+import { setupConsent } from "../../lib/browser/cookie-consent";
+await setupConsent(({ modalName, modal }) => {
+  if (modalName !== "consentModal") return;
+  const decline = modal.querySelector('[data-role="necessary"]');
+  decline?.parentElement?.prepend(decline);
+});
+</script>

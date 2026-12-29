@@ -1,0 +1,66 @@
+@import "./fonts.css";
+
+@theme static {
+  --container-content: calc(73rem + 2 * var(--page-gutter));
+  --container-narrow: 50rem;
+  --text-display: clamp(2.375rem, 5.2vw, 4.625rem);
+  --text-heading: clamp(1.5rem, 3vw, 2.5rem);
+  --text-title: clamp(1.2rem, 2vw, 1.65rem);
+  --text-body-lg: 1.0625rem;
+  --ease-brand: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.25rem;
+  --font-heading-family: "Asul", Georgia, serif;
+  --font-body-family:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code-family:
+    "Inconsolata", "SFMono-Regular", Consolas, "Liberation Mono", Menlo,
+    monospace;
+  --background: #10201a;
+  --foreground: #f0f1e4;
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: #d8ee73;
+  --primary-hover: #e6f69f;
+  --primary-foreground: var(--background);
+  --secondary: #192e25;
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: #adc1b7;
+  --accent: #355044;
+  --accent-foreground: var(--foreground);
+  --destructive: #f6a99d;
+  --destructive-foreground: var(--background);
+  --border: var(--accent);
+  --input: #638373;
+  --ring: var(--primary);
+  --scrollbar-thumb: var(--input);
+  --scrollbar-track: var(--background);
+  --scrollbar-thumb-hover: var(--muted-foreground);
+  --scrollbar-fallback-size: 12px;
+  --surface-inverse: #0d1915;
+  --foreground-inverse: var(--foreground);
+  --elevation-menu: 0 8px 24px rgb(0 0 0 / 25%);
+  --duration-fast: 160ms;
+  --duration-nav: 200ms;
+  --duration-reveal: 300ms;
+  --control-height: 44px;
+  --page-gutter: clamp(1.125rem, 4vw, 3.5rem);
+  --space-section: 4rem;
+  --code-bg: var(--surface-inverse);
+  --accent-soft: #8dc9e6;
+  --results-width: 15rem;
+  --eyebrow-gap: 0.8rem;
+  interpolate-size: allow-keywords;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-section: 5rem;
+  }
+}
