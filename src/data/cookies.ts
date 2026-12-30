@@ -1,9 +1,19 @@
+import { PUBLIC_CLOUDFLARE_COOKIE } from "astro:env/client";
+
 export const consentEnabled = import.meta.env.PUBLIC_ENABLE_CONSENT === "true";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 export const cookiePath = `${base}/`;
 // Project pages can also see root cookies, so give each path its own name.
 export const consentCookieName = `ctfflags_consent${base.replaceAll("/", "_")}`;
+
+const cloudflareCookie = {
+  category: "necessary",
+  service: "Cloudflare",
+  name: "cf_clearance",
+  purpose: "Remember the result of a browser security check",
+  duration: "Up to 1 year",
+} as const;
 
 /** Inventory shared by the consent dialog and project privacy documentation. */
 export const cookieTechnologies = [
@@ -14,6 +24,7 @@ export const cookieTechnologies = [
     purpose: "Remember consent preferences",
     duration: "12 months",
   },
+  ...(PUBLIC_CLOUDFLARE_COOKIE ? [cloudflareCookie] : []),
   {
     category: "analytics",
     service: "Google Analytics 4",
@@ -75,7 +86,9 @@ export const consentLanguage = {
           },
           {
             title: "Necessary",
-            description: "These remember your consent choice.",
+            description: PUBLIC_CLOUDFLARE_COOKIE
+              ? "We remember your choices. Cloudflare may also set a cookie to protect the site from bots."
+              : "These remember your consent choice.",
             linkedCategory: "necessary",
             cookieTable: {
               caption: "Necessary cookies",

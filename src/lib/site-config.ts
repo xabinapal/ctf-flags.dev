@@ -12,6 +12,7 @@ import { URL } from "node:url";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration, AstroUserConfig } from "astro";
+import { envField } from "astro/config";
 import llmsTxt from "astro-llms-txt";
 import { loadEnv } from "vite";
 import { isNoindexPath, shouldNoindexBuild } from "./indexing.ts";
@@ -71,6 +72,15 @@ export function createSiteConfig(
     scopedStyleStrategy: "where",
     prefetch: false,
     devToolbar: { enabled: false },
+    env: {
+      schema: {
+        PUBLIC_CLOUDFLARE_COOKIE: envField.boolean({
+          context: "client",
+          access: "public",
+          default: false,
+        }),
+      },
+    },
     image: {
       service: {
         entrypoint: "astro/assets/services/sharp",

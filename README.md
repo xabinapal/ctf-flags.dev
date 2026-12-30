@@ -45,6 +45,10 @@ default. To enable it, set `PUBLIC_ENABLE_CONSENT=true` and
 `src/data/cookies.ts` and your site's privacy information. `PUBLIC_*` values
 are included in the generated site and must not contain secrets.
 
+`PUBLIC_CLOUDFLARE_COOKIE` lists `cf_clearance` under necessary cookies. It
+defaults to `false` on GitHub Pages and `true` on Cloudflare. Set it to `true`
+for GitHub Pages behind Cloudflare. Cloudflare controls when it sets the cookie.
+
 Production builds generate `/sitemap.xml` and `/llms.txt`. The `/llms.txt` index
 links to Markdown versions of the homepage, competitions and resource categories.
 Archive links use `.md` files when available. The combined resources
